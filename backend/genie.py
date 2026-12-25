@@ -89,6 +89,13 @@ def preview_text(p):
     return "\n".join(lines)
 
 
+def cause(error):
+    """The MCP library can wrap errors in a group; return the real one."""
+    while getattr(error, "exceptions", None):
+        error = error.exceptions[0]
+    return error
+
+
 def is_yes(text):
     return " ".join(re.sub(r"[^a-z ]", " ", text.lower()).split()) in YES
 
@@ -176,8 +183,10 @@ async def chat(user: User, token: str, text: str):
                 cart, _ = await use("view_cart", {})
                 yield {"type": "cart", "cart": cart}
     except Exception as error:  # e.g. the AI service is busy
-        print("Genie error:", repr(error))
-        reply, pending = "Something went wrong. Please try again in a minute.", None
+        real = cause(error)
+        print("Genie error:", repr(real))
+        code = getattr(real, "status_code", "")  # the name and number only, no secrets
+        reply, pending = f"Something went wrong ({type(real).__name__} {code}).", None
 
     history += [{"role": "user", "content": text}, {"role": "assistant", "content": reply}]
     with SessionLocal() as session:
