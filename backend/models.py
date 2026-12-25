@@ -34,3 +34,16 @@ class Dish(Base):
     price: Mapped[int]        # rupees
     prep_minutes: Mapped[int]
     rating: Mapped[float]
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(unique=True)
+    password_hash: Mapped[str]  # never store the real password
+    address: Mapped[str] = mapped_column(default="")
+    city: Mapped[str]
+    diet: Mapped[str]           # veg, jain, eggetarian or nonveg
+    allergens: Mapped[list] = mapped_column(JSON)
+    budget: Mapped[int]         # rupees
