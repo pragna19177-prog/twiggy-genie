@@ -47,3 +47,32 @@ class User(Base):
     diet: Mapped[str]           # veg, jain, eggetarian or nonveg
     allergens: Mapped[list] = mapped_column(JSON)
     budget: Mapped[int]         # rupees
+
+
+class CartItem(Base):
+    __tablename__ = "cart_items"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    dish_id: Mapped[str] = mapped_column(ForeignKey("dishes.id"), primary_key=True)
+    quantity: Mapped[int]
+
+
+class Preview(Base):
+    """A saved order preview. Its id is the confirmation id."""
+    __tablename__ = "previews"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    cart: Mapped[dict] = mapped_column(JSON)  # exactly what the user saw
+    expires_at: Mapped[float]                 # seconds since 1970
+    used: Mapped[bool] = mapped_column(default=False)
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id: Mapped[str] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    cart: Mapped[dict] = mapped_column(JSON)
+    placed_at: Mapped[float]
+    cancelled: Mapped[bool] = mapped_column(default=False)

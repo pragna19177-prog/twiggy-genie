@@ -2,11 +2,13 @@
 import secrets
 from typing import Annotated, Literal
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, BeforeValidator, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+import shop
 from auth import current_user, hasher, make_token
 from db import SessionLocal
 from models import User
@@ -114,3 +116,63 @@ def update_profile(body: Profile, user: User = Depends(current_user)):
             setattr(row, key, value)
         session.commit()
         return public(row)
+
+
+# ---------- shop routes: each one just calls a function in shop.py ----------
+
+@app.exception_handler(shop.ShopError)
+def shop_error(request: Request, error: shop.ShopError):
+    return JSONResponse(status_code=400, content={"detail": str(error)})
+
+
+@app.get("/api/restaurants")
+def restaurants(cuisine: str = "", query: str = "", veg_only: bool = False,
+                max_price: int | None = None, min_rating: float = 0, max_eta: int | None = None,
+                min_spice: int = 0, max_spice: int = 5, user: User = Depends(current_user)):
+    return shop.search_restaurants(user, cuisine, query, veg_only, max_price, min_rating,
+                                   max_eta, min_spice, max_spice)
+
+
+@app.get("/api/restaurants/{restaurant_id}")
+def menu(restaurant_id: str, user: User = Depends(current_user)):
+    return shop.get_menu(user, restaurant_id)
+
+
+class CartChange(BaseModel):
+    dish_id: str
+    quantity: int = 1
+
+
+@app.get("/api/cart")
+def cart(user: User = Depends(current_user)):
+    return shop.view_cart(user)
+
+
+@app.post("/api/cart")
+def change_cart(body: CartChange, user: User = Depends(current_user)):
+    return shop.add_to_cart(user, body.dish_id, body.quantity)
+
+
+@app.post("/api/orders/preview")
+def preview(user: User = Depends(current_user)):
+    return shop.preview_order(user)
+
+
+class PlaceOrder(BaseModel):
+    confirmation_id: str
+    confirm_large_order: bool = False
+
+
+@app.post("/api/orders")
+def place(body: PlaceOrder, user: User = Depends(current_user)):
+    return shop.place_order(user, body.confirmation_id, body.confirm_large_order)
+
+
+@app.get("/api/orders/{order_id}")
+def track(order_id: str, user: User = Depends(current_user)):
+    return shop.track_order(user, order_id)
+
+
+@app.post("/api/orders/{order_id}/cancel")
+def cancel(order_id: str, user: User = Depends(current_user)):
+    return shop.cancel_order(user, order_id)
