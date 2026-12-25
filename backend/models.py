@@ -76,3 +76,12 @@ class Order(Base):
     cart: Mapped[dict] = mapped_column(JSON)
     placed_at: Mapped[float]
     cancelled: Mapped[bool] = mapped_column(default=False)
+
+
+class Chat(Base):
+    """Genie's memory of one user's conversation."""
+    __tablename__ = "chats"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    messages: Mapped[list] = mapped_column(JSON)
+    pending: Mapped[dict | None] = mapped_column(JSON)  # order waiting for "yes"

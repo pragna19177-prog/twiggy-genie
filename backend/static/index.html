@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Twiggy Genie</title>
+<style>
+  body{font-family:system-ui,sans-serif;max-width:900px;margin:0 auto;padding:16px;background:#fff8f1;color:#222}
+  input,select,button{font:inherit;padding:8px;border:1px solid #ccc;border-radius:8px}
+  button{background:#e8590c;color:#fff;border:0;cursor:pointer}
+  #auth input,#auth select{display:block;width:100%;box-sizing:border-box;margin:8px 0}
+  #app{display:flex;gap:16px;flex-wrap:wrap}
+  .box{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px}
+  #left{flex:2;min-width:280px}#cart{flex:1;min-width:220px;align-self:flex-start;white-space:pre-wrap}
+  #log{height:60vh;overflow-y:auto;white-space:pre-wrap}
+  .me{text-align:right;color:#e8590c}.tool{font:12px monospace;color:#777}
+  #send{display:flex;gap:8px}#text{flex:1}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h2>Twiggy Genie</h2>
+<div id="auth" class="box">
+  <input id="email" type="email" placeholder="Email">
+  <input id="password" type="password" placeholder="Password (8+ characters)">
+  <p>For signup only:</p>
+  <select id="diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select>
+  <select id="city"><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option></select>
+  <input id="allergens" placeholder="Allergens, comma separated (e.g. peanut, dairy)">
+  <input id="budget" type="number" value="500" placeholder="Budget">
+  <input id="address" placeholder="Address">
+  <button id="login">Log in</button> <button id="signup">Sign up</button>
+  <p id="error"></p>
+</div>
+<div id="app" hidden>
+  <div id="left" class="box">
+    <div id="log"></div>
+    <form id="send"><input id="text" placeholder="Spicy food under 300" autocomplete="off" maxlength="500"><button>Send</button></form>
+    <p><button id="logout">Log out</button></p>
+  </div>
+  <div id="cart" class="box">Cart is empty</div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let token = sessionStorage.getItem("token");
+
+function show() { $("auth").hidden = !!token; $("app").hidden = !token; if (token) loadCart(); }
+function headers() { return {"Content-Type": "application/json", Authorization: "Bearer " + token}; }
+function logout() { token = null; sessionStorage.clear(); $("log").textContent = ""; show(); }
+
+function add(text, kind) {           // textContent: text is never run as HTML
+  const p = document.createElement("p");
+  p.className = kind || "";
+  p.textContent = text;
+  $("log").append(p);
+  $("log").scrollTop = $("log").scrollHeight;
+}
+
+function drawCart(c) {
+  $("cart").textContent = c.items.length
+    ? "Cart: " + c.restaurant_name + "\n\n" +
+      c.items.map(i => i.quantity + " × " + i.name + "  Rs " + i.price * i.quantity).join("\n") +
+      "\n\nTotal Rs " + c.total
+    : "Cart is empty";
+}
+
+async function loadCart() {
+  const r = await fetch("/api/cart", {headers: headers()});
+  if (r.status === 401) return logout();
+  drawCart(await r.json());
+}
+
+async function enter(path) {
+  const body = {email: $("email").value, password: $("password").value};
+  if (path === "signup") Object.assign(body, {
+    diet: $("diet").value, city: $("city").value, address: $("address").value,
+    budget: Number($("budget").value),
+    allergens: $("allergens").value.split(",").map(s => s.trim()).filter(Boolean)});
+  const r = await fetch("/api/" + path, {method: "POST",
+    headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const data = await r.json();
+  if (!r.ok) return $("error").textContent = typeof data.detail === "string"
+    ? data.detail : "Please check the fields.";
+  token = data.token;
+  sessionStorage.setItem("token", token);
+  $("error").textContent = "";
+  show();
+}
+
+function handle(e) {
+  if (e.type === "tool") add("🔧 " + e.name + " " + JSON.stringify(e.args), "tool");
+  if (e.type === "cart") drawCart(e.cart);
+  if (e.type === "reply") add(e.text);
+}
+
+$("send").onsubmit = async event => {
+  event.preventDefault();
+  const message = $("text").value.trim();
+  const button = $("send").querySelector("button");
+  if (!message || button.disabled) return;
+  add(message, "me");
+  $("text").value = "";
+  button.disabled = true;
+  try {
+    const r = await fetch("/api/chat", {method: "POST", headers: headers(), body: JSON.stringify({message})});
+    if (r.status === 401) return logout();
+    const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    while (true) {                   // read events as they arrive
+      const {value, done} = await reader.read();
+      if (done) break;
+      buffer += value;
+      const lines = buffer.split("\n");
+      buffer = lines.pop();
+      lines.filter(Boolean).forEach(line => handle(JSON.parse(line)));
+    }
+  } catch { add("Connection problem. Please try again."); }
+  finally { button.disabled = false; }
+};
+
+$("login").onclick = () => enter("login");
+$("signup").onclick = () => enter("signup");
+$("logout").onclick = logout;
+show();
+</script>
+</body>
+</html>

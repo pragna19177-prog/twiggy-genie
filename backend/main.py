@@ -1,16 +1,20 @@
 """The web API."""
 import contextlib
+import json
+from pathlib import Path
 import secrets
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, BeforeValidator, Field
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+import genie
 import shop
-from auth import current_user, hasher, make_token
+from auth import bearer, current_user, hasher, make_token
 from db import SessionLocal
 from mcp_server import mcp, mcp_app
 from models import User
@@ -184,6 +188,26 @@ def track(order_id: str, user: User = Depends(current_user)):
 @app.post("/api/orders/{order_id}/cancel")
 def cancel(order_id: str, user: User = Depends(current_user)):
     return shop.cancel_order(user, order_id)
+
+
+# ---------- Genie chat and web page ----------
+
+class Message(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+
+
+@app.post("/api/chat")
+def chat(body: Message, user: User = Depends(current_user),
+         creds: HTTPAuthorizationCredentials = Depends(bearer)):
+    async def lines():  # one JSON event per line, sent as soon as it happens
+        async for event in genie.chat(user, creds.credentials, body.message):
+            yield json.dumps(event) + "\n"
+    return StreamingResponse(lines(), media_type="application/x-ndjson")
+
+
+@app.get("/")
+def page():
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 
 # Keep this last: it serves /mcp, and the routes above are checked first.

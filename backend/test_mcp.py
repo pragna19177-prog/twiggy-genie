@@ -1,23 +1,18 @@
 """Starts a real server and talks to /mcp like Claude or Cursor would."""
 import asyncio
-import threading
-import time
 
 import httpx2
-import uvicorn
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
 import test_shop  # noqa: F401  (temporary database with the dataset)
-from main import app
 
-URL = "http://127.0.0.1:8765"
 PROFILE = {"diet": "veg", "allergens": ["peanuts"], "city": "Bengaluru", "budget": 500}
 TOOLS = {"search_restaurants", "get_menu", "add_to_cart", "view_cart",
          "preview_order", "place_order", "track_order", "cancel_order"}
 
 
-async def order_over_mcp():
+async def order_over_mcp(URL):
     async with httpx2.AsyncClient() as http:
         token = (await http.post(f"{URL}/api/eval/token", json=PROFILE)).json()["token"]
         assert (await http.post(f"{URL}/mcp", json={})).status_code == 401
@@ -38,15 +33,5 @@ async def order_over_mcp():
             assert order.structured_content["status"] == "PLACED"
 
 
-def test_mcp():
-    server = uvicorn.Server(uvicorn.Config(app, port=8765, log_level="error"))
-    thread = threading.Thread(target=server.run, daemon=True)
-    thread.start()
-    while not server.started:
-        assert thread.is_alive(), "server did not start"
-        time.sleep(0.05)
-    try:
-        asyncio.run(order_over_mcp())
-    finally:
-        server.should_exit = True
-        thread.join()
+def test_mcp(server_url):
+    asyncio.run(order_over_mcp(server_url))
