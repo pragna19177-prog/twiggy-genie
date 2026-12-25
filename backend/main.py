@@ -1,4 +1,5 @@
 """The web API."""
+import contextlib
 import secrets
 from typing import Annotated, Literal
 
@@ -11,9 +12,16 @@ from sqlalchemy.exc import IntegrityError
 import shop
 from auth import current_user, hasher, make_token
 from db import SessionLocal
+from mcp_server import mcp, mcp_app
 from models import User
 
-app = FastAPI(title="Twiggy Commerce API")
+@contextlib.asynccontextmanager
+async def lifespan(app):
+    async with mcp.session_manager.run():  # MCP needs this running
+        yield
+
+
+app = FastAPI(title="Twiggy Commerce API", lifespan=lifespan)
 
 # Different spellings must mean the same thing, or a safety check could miss one.
 ALIASES = {"peanuts": "peanut", "tree nuts": "tree_nut", "tree_nuts": "tree_nut",
@@ -176,3 +184,7 @@ def track(order_id: str, user: User = Depends(current_user)):
 @app.post("/api/orders/{order_id}/cancel")
 def cancel(order_id: str, user: User = Depends(current_user)):
     return shop.cancel_order(user, order_id)
+
+
+# Keep this last: it serves /mcp, and the routes above are checked first.
+app.mount("/", mcp_app)
