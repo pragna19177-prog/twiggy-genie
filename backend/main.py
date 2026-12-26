@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import BaseModel, BeforeValidator, Field
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
 import genie
@@ -53,7 +53,7 @@ class Profile(BaseModel):
     diet: Diet
     allergens: list[Allergen] = []
     city: City
-    budget: int = Field(gt=0)
+    budget: int = Field(500, gt=0)
     address: str = ""
 
 
@@ -87,6 +87,8 @@ def public(user: User) -> dict:
 
 @app.get("/health")
 def health():
+    with SessionLocal() as session:
+        session.execute(text("SELECT 1"))  # also checks (and uses) the database
     return {"status": "ok"}
 
 

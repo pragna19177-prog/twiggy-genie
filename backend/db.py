@@ -13,7 +13,9 @@ url = os.environ["DATABASE_URL"]
 # Supabase gives "postgresql://..."; this tells SQLAlchemy to use psycopg.
 url = url.replace("postgresql://", "postgresql+psycopg://", 1)
 
-engine = create_engine(url, pool_pre_ping=True)  # the connection
+# Supabase's session pooler allows few connections, so keep our pool small.
+options = {"pool_size": 5, "max_overflow": 5} if url.startswith("postgresql") else {}
+engine = create_engine(url, pool_pre_ping=True, **options)  # the connection
 SessionLocal = sessionmaker(engine)              # a "conversation" with the DB
 
 

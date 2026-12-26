@@ -6,6 +6,7 @@ import httpx2
 
 import test_shop  # noqa: F401  (temporary database with the dataset)
 import genie
+import guard
 
 PROFILE = {"diet": "veg", "allergens": ["peanuts"], "city": "Bengaluru", "budget": 500}
 
@@ -15,7 +16,7 @@ def call(name, **args):
     tool_call = NS(id="c1", function=function, model_dump=lambda: {
         "id": "c1", "type": "function",
         "function": {"name": name, "arguments": function.arguments}})
-    return NS(content="", tool_calls=[tool_call])
+    return NS(content="", tool_calls=[tool_call]), (100, 10)
 
 
 async def pretend_model(messages, tools):
@@ -49,3 +50,11 @@ def test_yes_must_be_clear():
     assert genie.is_yes("Yes, please!")
     assert not genie.is_yes("yes but make it two")
     assert not genie.is_yes("no")
+
+
+def test_spoken_rules_and_limits_are_read_by_code():
+    assert guard.restrictions("No peanuts, I'm vegetarian") == ({"peanut"}, "veg")
+    assert guard.restrictions("allergic to soy and eggs") == ({"soy", "egg"}, None)
+    assert guard.restrictions("egg fried rice, I am non-vegetarian") == (set(), None)
+    assert guard.limits(["spicy under 300 in 30 minutes"]) == (300, 30)
+    assert guard.limits(["within 45 minutes"]) == (None, 45)

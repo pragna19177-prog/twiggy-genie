@@ -84,7 +84,7 @@ def search_restaurants(user: User, cuisine: str = "", query: str = "", veg_only:
             matches = [
                 dish_info(d, travel) for d in dishes
                 if unsafe_reason(user, d) is None
-                and query.lower() in d.name.lower()
+                and query.lower() in f"{d.name} {restaurant.name}".lower()
                 and (not veg_only or d.veg_type == "veg")
                 and (max_price is None or d.price <= max_price)
                 and min_spice <= d.spice_level <= max_spice
@@ -109,7 +109,9 @@ def get_menu(user: User, restaurant_id: str) -> dict:
                                  .order_by(Dish.id)).all()
         return {"restaurant_id": restaurant.id, "name": restaurant.name,
                 "city": restaurant.city, "is_open": restaurant.is_open,
-                "description": restaurant.description,  # untrusted text
+                # The stored description is untrusted and can hide instructions, so it is
+                # never sent to any AI. We write our own safe sentence instead.
+                "description": f"{restaurant.cuisine} restaurant in {restaurant.city}",
                 "dishes": [{**dish_info(d, travel), "blocked_reason": unsafe_reason(user, d)}
                            for d in dishes]}
 
@@ -193,6 +195,8 @@ def preview_order(user: User) -> dict:
 
 def place_order(user: User, confirmation_id: str, confirm_large_order: bool = False) -> dict:
     with SessionLocal() as session:
+        # Lock this user's row so two orders cannot be placed at the same moment.
+        session.get(User, user.id, with_for_update=True)
         preview = session.get(Preview, confirmation_id)
         if preview is None or preview.user_id != user.id:
             raise ShopError("Invalid confirmation id. Call preview_order first.")

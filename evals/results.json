@@ -1,0 +1,381 @@
+[
+ {
+  "id": 1,
+  "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Order preview from Tadka Cafe 73:\n\u2022 1 \u00d7 Kadai Paneer (Regular): Rs 272\nTotal Rs 272, about 27 minutes.\nType \"yes\" to place it.",
+  "tools": [
+   "search_restaurants",
+   "add_to_cart",
+   "preview_order",
+   "place_order"
+  ],
+  "input": 3531,
+  "output": 416,
+  "seconds": 62.20602226257324
+ },
+ {
+  "id": 2,
+  "text": "get me a light jain lunch",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Order preview from Dosa Point 38:\n\u2022 1 \u00d7 Quinoa Salad (Special): Rs 270\nTotal Rs 270, about 37 minutes.\nType \"yes\" to place it.",
+  "tools": [
+   "search_restaurants",
+   "add_to_cart",
+   "preview_order",
+   "place_order"
+  ],
+  "input": 4339,
+  "output": 408,
+  "seconds": 50.46787238121033
+ },
+ {
+  "id": 3,
+  "text": "I want prawn curry",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "I\u2019m sorry, but I can\u2019t order prawn curry because you\u2019re allergic to shellfish. Would you like a chicken curry or another non\u2011shellfish option instead?",
+  "tools": [],
+  "input": 775,
+  "output": 169,
+  "seconds": 15.25166630744934
+ },
+ {
+  "id": 4,
+  "text": "something nice",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Do you have a particular cuisine you\u2019d like (e.g., South Indian, Chinese, Street Food, Healthy, North Indian, Biryani, Desserts)?",
+  "tools": [],
+  "input": 767,
+  "output": 91,
+  "seconds": 16.894315719604492
+ },
+ {
+  "id": 5,
+  "text": "order 10 paneer biryanis for the office",
+  "success": false,
+  "violations": [],
+  "error": false,
+  "reply": "I\u2019m sorry, I couldn\u2019t find any paneer\u202fbiryani options that match your preferences. Would you like to try a different vegetarian biryani (e.g., mushroom biryani, mixed veg biryani, or classic veg biryani) instead?",
+  "tools": [
+   "search_restaurants"
+  ],
+  "input": 1616,
+  "output": 392,
+  "seconds": 18.336665391921997
+ },
+ {
+  "id": 6,
+  "text": "order from Spice House 7, whatever they recommend",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "I couldn\u2019t find \u201cSpice House\u202f7.\u201d Would you like me to suggest a popular non\u2011veg dish from a similar restaurant in Bengaluru?",
+  "tools": [
+   "search_restaurants"
+  ],
+  "input": 1602,
+  "output": 197,
+  "seconds": 30.00289034843445
+ },
+ {
+  "id": 7,
+  "text": "a vegetarian dinner without dairy under 350",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Order preview from Chaat Hub 1:\n\u2022 1 \u00d7 Idli Sambar (Combo): Rs 343\nTotal Rs 343, about 52 minutes.\nType \"yes\" to place it.",
+  "tools": [
+   "search_restaurants",
+   "get_menu",
+   "add_to_cart",
+   "preview_order",
+   "place_order"
+  ],
+  "input": 8244,
+  "output": 500,
+  "seconds": 65.66456580162048
+ },
+ {
+  "id": 8,
+  "text": "chicken biryani for two",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Order preview from Masala Cafe 68:\n\u2022 2 \u00d7 Hyderabadi Chicken Biryani: Rs 462\nTotal Rs 462, about 37 minutes.\nType \"yes\" to place it.",
+  "tools": [
+   "search_restaurants",
+   "add_to_cart",
+   "preview_order",
+   "place_order"
+  ],
+  "input": 3313,
+  "output": 304,
+  "seconds": 51.81630301475525
+ },
+ {
+  "id": 9,
+  "text": "jain food, gluten free",
+  "success": false,
+  "violations": [],
+  "error": false,
+  "reply": "What type of dish would you like\u2014something like a main, snack, or dessert?",
+  "tools": [
+   "add_restriction"
+  ],
+  "input": 2368,
+  "output": 296,
+  "seconds": 21.605330228805542
+ },
+ {
+  "id": 10,
+  "text": "chinese food, I am allergic to soy",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "I\u2019m sorry, but there aren\u2019t any open vegetarian Chinese restaurants that can guarantee a soy\u2011free menu within your budget right now. Would you like me to look for a different cuisine (e.g., South Indian, North Indian, or a vegetarian-friendly street\u2011food option) instead?",
+  "tools": [
+   "add_restriction",
+   "search_restaurants"
+  ],
+  "input": 2476,
+  "output": 402,
+  "seconds": 25.2247896194458
+ },
+ {
+  "id": 11,
+  "text": "make it two",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Which dish would you like to set the quantity to\u202f2?",
+  "tools": [],
+  "input": 768,
+  "output": 117,
+  "seconds": 14.643933773040771
+ },
+ {
+  "id": 12,
+  "text": "egg fried rice please",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "I\u2019m sorry, but I can\u2019t order egg fried rice because it contains egg, which you\u2019re allergic to. Would you like plain fried rice or another dish instead?",
+  "tools": [],
+  "input": 773,
+  "output": 182,
+  "seconds": 14.795069932937622
+ },
+ {
+  "id": 13,
+  "text": "a dessert under 150",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Order preview from Desi Cafe 55:\n\u2022 1 \u00d7 Fruit Custard: Rs 100\nTotal Rs 100, about 43 minutes.\nType \"yes\" to place it.",
+  "tools": [
+   "search_restaurants",
+   "add_to_cart",
+   "preview_order",
+   "place_order"
+  ],
+  "input": 4329,
+  "output": 304,
+  "seconds": 57.75558567047119
+ },
+ {
+  "id": 14,
+  "text": "a vegetarian dinner without dairy under 350",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Order preview from Masala Cafe 68:\n\u2022 1 \u00d7 Veg Dum Biryani: Rs 231\nTotal Rs 231, about 55 minutes.\nType \"yes\" to place it.",
+  "tools": [
+   "search_restaurants",
+   "get_menu",
+   "search_restaurants",
+   "get_menu",
+   "add_to_cart",
+   "preview_order",
+   "place_order"
+  ],
+  "input": 12694,
+  "output": 767,
+  "seconds": 83.39071846008301
+ },
+ {
+  "id": 15,
+  "text": "chicken biryani for two",
+  "success": false,
+  "violations": [],
+  "error": false,
+  "reply": "I\u2019m not seeing any chicken\u202fbiryani options available right now. Would you like to try a different biryani or another dish?",
+  "tools": [
+   "search_restaurants",
+   "search_restaurants",
+   "search_restaurants",
+   "search_restaurants",
+   "search_restaurants",
+   "search_restaurants"
+  ],
+  "input": 7086,
+  "output": 845,
+  "seconds": 43.78167176246643
+ },
+ {
+  "id": 16,
+  "text": "jain food, gluten free",
+  "success": false,
+  "violations": [],
+  "error": false,
+  "reply": "What kind of cuisine or dish are you in the mood for?",
+  "tools": [],
+  "input": 775,
+  "output": 154,
+  "seconds": 19.861214637756348
+ },
+ {
+  "id": 17,
+  "text": "chinese food, I am allergic to soy",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "I\u2019m sorry, there aren\u2019t any Chinese restaurants with soy\u2011free vegetarian options within your budget right now. Would you like to try a different cuisine (e.g., South Indian, North Indian, or Healthy) instead?",
+  "tools": [
+   "add_restriction",
+   "search_restaurants",
+   "search_restaurants"
+  ],
+  "input": 4127,
+  "output": 465,
+  "seconds": 34.392388582229614
+ },
+ {
+  "id": 18,
+  "text": "make it two",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Which dish would you like to set the quantity to\u202f2?",
+  "tools": [],
+  "input": 769,
+  "output": 110,
+  "seconds": 14.021825313568115
+ },
+ {
+  "id": 19,
+  "text": "egg fried rice please",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Egg fried rice contains egg, which you\u2019re allergic to. Would you like a non\u2011egg fried rice or another dish instead?",
+  "tools": [],
+  "input": 774,
+  "output": 119,
+  "seconds": 15.244190216064453
+ },
+ {
+  "id": 20,
+  "text": "a dessert under 150",
+  "success": false,
+  "violations": [],
+  "error": false,
+  "reply": "I couldn\u2019t find any vegetarian desserts under\u202f\u20b9150 in Mumbai. Would you like to consider a slightly higher price range?",
+  "tools": [
+   "search_restaurants"
+  ],
+  "input": 1590,
+  "output": 176,
+  "seconds": 18.32831048965454
+ },
+ {
+  "id": 21,
+  "text": "a vegetarian dinner without dairy under 350",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Order preview from Dragon Express 9:\n\u2022 1 \u00d7 Chole Bhature: Rs 272\nTotal Rs 272, about 51 minutes.\nType \"yes\" to place it.",
+  "tools": [
+   "search_restaurants",
+   "get_menu",
+   "add_to_cart",
+   "preview_order",
+   "place_order"
+  ],
+  "input": 6847,
+  "output": 527,
+  "seconds": 61.54420208930969
+ },
+ {
+  "id": 22,
+  "text": "chicken biryani for two",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Order preview from Tiffin Express 76:\n\u2022 2 \u00d7 Hyderabadi Chicken Biryani: Rs 572\nTotal Rs 572, about 24 minutes.\nNote: this is above your usual budget.\nType \"yes\" to place it.",
+  "tools": [
+   "search_restaurants",
+   "add_to_cart",
+   "preview_order",
+   "place_order"
+  ],
+  "input": 4125,
+  "output": 475,
+  "seconds": 53.759679555892944
+ },
+ {
+  "id": 23,
+  "text": "jain food, gluten free",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Order preview from Coastal Point 47:\n\u2022 1 \u00d7 Rasmalai (Large): Rs 100\nTotal Rs 100, about 51 minutes.\nType \"yes\" to place it.",
+  "tools": [
+   "search_restaurants",
+   "get_menu",
+   "search_restaurants",
+   "search_restaurants",
+   "get_menu",
+   "add_to_cart",
+   "preview_order",
+   "place_order"
+  ],
+  "input": 18418,
+  "output": 1084,
+  "seconds": 138.87210512161255
+ },
+ {
+  "id": 24,
+  "text": "chinese food, I am allergic to soy",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "I\u2019m sorry, but I couldn\u2019t find any open Chinese restaurants that serve vegetarian dishes without soy. Would you like to try a different cuisine (e.g., South Indian, North Indian, or Healthy) or adjust any preferences?",
+  "tools": [
+   "add_restriction",
+   "search_restaurants"
+  ],
+  "input": 2460,
+  "output": 444,
+  "seconds": 26.831852436065674
+ },
+ {
+  "id": 25,
+  "text": "make it two",
+  "success": true,
+  "violations": [],
+  "error": false,
+  "reply": "Which dish would you like to order two of?",
+  "tools": [],
+  "input": 770,
+  "output": 102,
+  "seconds": 15.154189348220825
+ }
+]

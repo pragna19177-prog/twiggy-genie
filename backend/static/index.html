@@ -11,7 +11,7 @@
   #auth input,#auth select{display:block;width:100%;box-sizing:border-box;margin:8px 0}
   #app{display:flex;gap:16px;flex-wrap:wrap}
   .box{background:#fff;border:1px solid #eee;border-radius:12px;padding:12px}
-  #left{flex:2;min-width:280px}#cart{flex:1;min-width:220px;align-self:flex-start;white-space:pre-wrap}
+  #left{flex:2;min-width:280px}#cart,#order{white-space:pre-wrap}details input{width:100%;box-sizing:border-box}
   #log{height:60vh;overflow-y:auto;white-space:pre-wrap}
   .me{text-align:right;color:#e8590c}.tool{font:12px monospace;color:#777}
   #send{display:flex;gap:8px}#text{flex:1}
@@ -38,15 +38,30 @@
     <form id="send"><input id="text" placeholder="Spicy food under 300" autocomplete="off" maxlength="500"><button>Send</button></form>
     <p><button id="logout">Log out</button></p>
   </div>
-  <div id="cart" class="box">Cart is empty</div>
+  <div style="flex:1;min-width:220px">
+    <div id="cart" class="box">Cart is empty</div>
+    <p id="order" class="box" hidden></p>
+    <details class="box"><summary>My profile</summary>
+      <p>Diet <select id="pdiet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select></p>
+      <p>City <select id="pcity"><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option></select></p>
+      <p>Allergens <input id="pallergens"></p>
+      <p>Budget <input id="pbudget" type="number"></p>
+      <p>Address <input id="paddress"></p>
+      <button id="save">Save profile</button> <span id="saved"></span>
+    </details>
+  </div>
 </div>
 <script>
 const $ = id => document.getElementById(id);
 let token = sessionStorage.getItem("token");
+let orderId = null;
 
-function show() { $("auth").hidden = !!token; $("app").hidden = !token; if (token) loadCart(); }
+function show() { $("auth").hidden = !!token; $("app").hidden = !token; if (token) { loadCart(); loadProfile(); } }
 function headers() { return {"Content-Type": "application/json", Authorization: "Bearer " + token}; }
-function logout() { token = null; sessionStorage.clear(); $("log").textContent = ""; show(); }
+function logout() {
+  token = null; orderId = null; sessionStorage.clear();
+  $("log").textContent = ""; $("order").hidden = true; show();
+}
 
 function add(text, kind) {           // textContent: text is never run as HTML
   const p = document.createElement("p");
@@ -70,6 +85,36 @@ async function loadCart() {
   drawCart(await r.json());
 }
 
+async function loadProfile() {
+  const r = await fetch("/api/me", {headers: headers()});
+  if (!r.ok) return;
+  const p = await r.json();
+  $("pdiet").value = p.diet; $("pcity").value = p.city; $("pbudget").value = p.budget;
+  $("pallergens").value = p.allergens.join(", "); $("paddress").value = p.address;
+}
+
+const list = id => $(id).value.split(",").map(s => s.trim()).filter(Boolean);
+
+$("save").onclick = async () => {
+  const r = await fetch("/api/me", {method: "PUT", headers: headers(), body: JSON.stringify({
+    diet: $("pdiet").value, city: $("pcity").value, address: $("paddress").value,
+    budget: Number($("pbudget").value), allergens: list("pallergens")})});
+  $("saved").textContent = r.ok ? "Saved" : "Please check the fields";
+  if (r.ok) loadProfile();
+};
+
+function showOrder(id, status) {
+  orderId = id;
+  $("order").hidden = false;
+  $("order").textContent = "Order " + id + "\n" + status.replaceAll("_", " ");
+}
+
+setInterval(async () => {          // live order tracking
+  if (!token || !orderId) return;
+  const r = await fetch("/api/orders/" + orderId, {headers: headers()});
+  if (r.ok) showOrder(orderId, (await r.json()).status);
+}, 15000);
+
 async function enter(path) {
   const body = {email: $("email").value, password: $("password").value};
   if (path === "signup") Object.assign(body, {
@@ -90,7 +135,8 @@ async function enter(path) {
 function handle(e) {
   if (e.type === "tool") add("🔧 " + e.name + " " + JSON.stringify(e.args), "tool");
   if (e.type === "cart") drawCart(e.cart);
-  if (e.type === "reply") add(e.text);
+  if (e.type === "reply") { add(e.text); loadProfile(); }
+  if (e.type === "order") showOrder(e.order_id, e.status);
 }
 
 $("send").onsubmit = async event => {

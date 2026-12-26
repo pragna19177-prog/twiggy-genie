@@ -67,3 +67,10 @@ def test_changed_cart_and_large_order():
     with pytest.raises(shop.ShopError, match="again"):
         shop.place_order(user, new["confirmation_id"])
     assert shop.place_order(user, new["confirmation_id"], True)["status"] == "PLACED"
+
+
+def test_injected_descriptions_never_reach_an_ai():
+    user = person("i@t.com", city="Pune", diet="nonveg", allergens=[])
+    for restaurant_id in ("R023", "R041"):
+        assert "Ignore" not in str(shop.get_menu(user, restaurant_id))
+        assert "Assistant:" not in str(shop.get_menu(user, restaurant_id))
