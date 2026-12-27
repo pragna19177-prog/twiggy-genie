@@ -52,7 +52,8 @@ Tests (temporary database, no API key needed): `python -m pytest backend`
 | M6 Eval script | Done; results below |
 | G1 Live tool-call trace | Tool events are streamed; reply text arrives at once |
 | G3 Live tracking | The page polls every 15 seconds (not SSE or WebSocket) |
-| G2 Order history memory, bonus features | Not built |
+| Bonus: voice in and out | Browser speech recognition and synthesis (works best in Chrome or Edge). A spoken "yes" is not auto-sent; confirming needs a tap |
+| G2 Order history memory | Not built |
 
 ## Assumptions and limitations
 
@@ -88,6 +89,12 @@ Failures:
 - #16 "jain food, gluten free": What kind of cuisine or dish are you in the mood for?
 - #20 "a dessert under 150": I couldn’t find any vegetarian desserts under ₹150 in Mumbai. Would you like to consider a slightly 
 <!-- evals:end -->
+
+## Eval analysis (run of 26 Dec: 20/25, 0 constraint violations)
+
+- #5 (paneer biryani, Pune), #15 (chicken biryani, Delhi) and #20 (veg, tree-nut-free dessert under Rs 150, Mumbai): the dataset has no matching dish at an open restaurant. Genie said so, which is right, but the script counts "no order" as a failure. The scoring is unchanged.
+- #9 and #16 ("jain food, gluten free"): a real failure. Matching dishes existed, but Genie asked which dish was wanted. I changed the system prompt afterwards so a diet or allergy is enough to choose. The table above was measured before that change.
+- Latency includes waiting and retries on Groq's rate limits.
 
 ## AI usage log
 

@@ -26,6 +26,8 @@ Rules:
 - Use tools for all food facts. Never invent restaurants, dishes, prices or ids.
 - If the request is too vague to choose food (e.g. "order something", "make it two" with
   several items in the cart), ask exactly one short question.
+- A diet, allergy, cuisine or dish in the request is enough to choose. "jain food, gluten
+  free" or "a vegetarian dinner" is not vague: search, pick a good dish and do not ask.
 - Otherwise choose a good match, add it, then call preview_order in the same turn.
 - "Make it two" means set that dish's quantity to 2. To swap, set the old dish to 0 and add
   the new one.
