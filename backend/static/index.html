@@ -4,87 +4,114 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Twiggy Genie · Order food by chat or voice</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  :root{--brand:#e8590c;--brand2:#ff8a3d;--ink:#1f1a17;--mute:#7a6f68;--line:#f0e4da;--bg:#fff7f0}
-  *{box-sizing:border-box}
-  [hidden]{display:none!important}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink)}
-  input,select,button{font:inherit;border-radius:12px;border:1px solid var(--line);padding:11px 14px;background:#fff;color:var(--ink)}
-  input:focus,select:focus,button:focus-visible{outline:3px solid #ffd2b0;outline-offset:1px}
-  button{cursor:pointer;font-weight:600}
-  button:disabled{opacity:.5;cursor:default}
-  .primary{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:0}
-  header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 20px;background:#fff;border-bottom:1px solid var(--line)}
-  .logo{font-size:20px;font-weight:800}.logo span{color:var(--brand)}
-  main{max-width:1080px;margin:0 auto;padding:18px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 24px rgba(150,80,20,.07)}
-  #auth{max-width:420px;margin:24px auto}
-  #auth h1{margin:0 0 6px;font-size:26px}
-  #auth input,#auth select,#auth .wide{width:100%;margin-top:10px}
-  summary{cursor:pointer;font-weight:600;margin-top:14px}
-  .muted{color:var(--mute);font-size:14px}
-  #error{color:#c92a2a;min-height:1.2em;margin:10px 0 0}
-  #app{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
-  #chat{display:flex;flex-direction:column;height:calc(100vh - 100px);min-height:460px;padding:0;overflow:hidden}
-  #log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
-  .msg{max-width:85%;padding:11px 15px;border-radius:18px;white-space:pre-wrap;line-height:1.45}
-  .bot{align-self:flex-start;background:#fbf3ec;border-bottom-left-radius:4px}
-  .me{align-self:flex-end;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-bottom-right-radius:4px}
-  .tool{align-self:flex-start;font:12px ui-monospace,monospace;color:var(--mute);border:1px dashed #e6cfbd;border-radius:20px;padding:4px 10px;max-width:100%;overflow-wrap:anywhere}
-  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  :root{--brand:#f4511e;--brand2:#ff9f1c;--grad:linear-gradient(135deg,#f4511e,#ff9f1c);--ink:#221a16;--mute:#7d706a;--line:#f1e3d8;--bg:#fff6ee}
+  *{box-sizing:border-box}[hidden]{display:none!important}
+  body{margin:0;font-family:"Plus Jakarta Sans",system-ui,sans-serif;color:var(--ink);background:radial-gradient(900px 500px at 0 0,#ffe3cc,transparent),radial-gradient(700px 500px at 100% 100%,#ffeabf,transparent),var(--bg);min-height:100vh}
+  input,select,button{font:inherit;border-radius:14px;border:1.5px solid var(--line);padding:11px 14px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,button:focus-visible,label:focus-within span{outline:3px solid #ffd0ad;outline-offset:1px}
+  button{cursor:pointer;font-weight:600;transition:transform .12s,box-shadow .12s}
+  button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 16px rgba(244,81,30,.16)}
+  button:disabled{opacity:.45;cursor:default}
+  .primary{background:var(--grad);color:#fff;border:0}
+  header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 22px;background:rgba(255,255,255,.8);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .logo{font-weight:800;font-size:21px}.logo span{color:var(--brand)}
+  .tools{display:flex;gap:8px}
+  main{max-width:1120px;margin:0 auto;padding:18px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 12px 34px rgba(160,80,20,.08)}
+  .muted{color:var(--mute);font-size:13px}
+  #auth{display:grid;grid-template-columns:1.1fr 1fr;padding:0;overflow:hidden;margin-top:14px}
+  .hero{background:var(--grad);color:#fff;padding:44px 36px;display:flex;flex-direction:column;justify-content:center}
+  .hero h1{font-size:40px;line-height:1.12;margin:0 0 14px}
+  .hero li{margin:10px 0;list-style:none}.hero ul{padding:0}
+  .plates{font-size:38px;letter-spacing:10px}
+  .forms{padding:30px}
+  .tabs{display:flex;background:#fbeee3;border-radius:16px;padding:4px;margin-bottom:14px}
+  .tabs button{flex:1;border:0;background:none;box-shadow:none!important}.tabs .on{background:#fff}
+  .forms input,.forms select,.forms .wide{width:100%;margin-top:10px}
+  .forms h4{margin:16px 0 6px;font-size:14px}
+  .pills{display:flex;flex-wrap:wrap;gap:8px}
+  .pills input{position:absolute;opacity:0;width:1px;margin:0}
+  .pills span{display:inline-block;padding:7px 13px;border:1.5px solid var(--line);border-radius:30px;font-size:13px;cursor:pointer;text-transform:capitalize}
+  .pills input:checked+span{background:var(--brand);border-color:var(--brand);color:#fff}
+  #error{color:#c92a2a;min-height:1.2em;font-size:14px}
+  #app{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+  #chat{display:flex;flex-direction:column;height:calc(100vh - 104px);min-height:480px;padding:0;overflow:hidden}
+  #mood{padding:12px 18px;background:#fff3e6;font-size:14px;border-bottom:1px solid var(--line)}
+  #log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:11px}
+  .msg{max-width:85%;padding:12px 16px;border-radius:20px;white-space:pre-wrap;line-height:1.5;animation:in .25s}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}}
+  .bot{align-self:flex-start;background:#fbf2ea;border-bottom-left-radius:5px}
+  .me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:5px}
+  .work{align-self:flex-start;font-size:13px;color:var(--mute)}
+  .work summary{cursor:pointer}.work code{display:block;font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+  .preview{align-self:flex-start;width:min(440px,100%);border:2px solid #ffd3b5;border-radius:20px;padding:16px;animation:in .25s}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .total{font-weight:800;border:0;font-size:17px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   #chips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px}
-  #chips button{white-space:nowrap;font-weight:500;font-size:13px;padding:7px 12px;border-radius:20px}
+  #chips button{white-space:nowrap;font-size:13px;padding:8px 13px;border-radius:30px;background:#fff8f2}
   #send{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--line)}
   #text{flex:1;min-width:0}
   #mic.on{background:#c92a2a;color:#fff;animation:pulse 1s infinite}
-  @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(201,42,42,.2)}}
-  aside{display:flex;flex-direction:column;gap:14px}
-  aside h3{margin:0 0 10px;font-size:16px}
-  .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
-  .total{font-weight:800;border:0;font-size:16px}
-  .step{font-size:14px;color:#b9ada4;padding:3px 0}.step.done{color:#2b8a3e;font-weight:600}
+  @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(201,42,42,.2)}}
+  aside{display:flex;flex-direction:column;gap:14px}aside h3{margin:0 0 10px;font-size:16px}
+  .step{font-size:14px;color:#bcaea4;padding:3px 0}.step.done{color:#2b8a3e;font-weight:600}
   aside label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
   aside label input,aside label select{width:100%}
-  @media(max-width:800px){#app{grid-template-columns:1fr}#chat{height:72vh}main{padding:10px}}
+  summary{font-weight:600}
+  @media(max-width:820px){#app,#auth{grid-template-columns:1fr}.hero{padding:26px}.hero h1{font-size:28px}.hero ul{display:none}#chat{height:76vh}main{padding:10px}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
   <div class="logo">🧞 Twiggy <span>Genie</span></div>
-  <div class="actions">
+  <div class="tools">
     <button id="voice" hidden aria-pressed="false">🔇 Voice off</button>
     <button id="logout" hidden>Log out</button>
   </div>
 </header>
 <main>
   <section id="auth" class="card">
-    <h1>Hungry? Just say it.</h1>
-    <p class="muted">Order by typing or speaking. Genie checks your diet and allergies, and nothing is ordered until you say yes.</p>
-    <button id="demo" class="primary wide">Try the demo account</button>
-    <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email">
-    <input id="password" type="password" placeholder="Password (8+ characters)" aria-label="Password">
-    <button id="login" class="wide">Log in</button>
-    <details>
-      <summary>New here? Create an account</summary>
-      <select id="diet" aria-label="Diet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select>
-      <select id="city" aria-label="City"><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option></select>
-      <input id="allergens" placeholder="Allergies, e.g. peanut, dairy" aria-label="Allergies">
-      <input id="budget" type="number" value="500" aria-label="Budget in rupees">
-      <input id="address" placeholder="Address" aria-label="Address">
-      <button id="signup" class="primary wide">Sign up</button>
-    </details>
-    <p id="error" role="alert"></p>
+    <div class="hero">
+      <div class="plates">🍛🍜🥗🍨</div>
+      <h1>Just say what you’re craving.</h1>
+      <ul>
+        <li>🎤 Order by voice or text, Hinglish welcome</li>
+        <li>🛡️ Your diet and allergies are checked in code</li>
+        <li>✅ Nothing is ordered until you say yes</li>
+        <li>🛵 Watch your order live</li>
+      </ul>
+    </div>
+    <div class="forms">
+      <div class="tabs"><button id="tab-login" class="on">Log in</button><button id="tab-signup">New user</button></div>
+      <form id="account">
+        <input id="email" type="email" placeholder="Email" aria-label="Email" autocomplete="email" required>
+        <input id="password" type="password" placeholder="Password (8+ characters)" aria-label="Password" minlength="8" required>
+        <div id="details" hidden>
+          <h4>What do you eat?</h4>
+          <div class="pills" id="diets"></div>
+          <h4>Any allergies? (tap all that apply)</h4>
+          <div class="pills" id="allergies"></div>
+          <h4>Delivery details</h4>
+          <select id="city" aria-label="City"></select>
+          <input id="address" placeholder="Delivery address" aria-label="Delivery address">
+          <input id="budget" type="number" min="1" placeholder="Usual budget in ₹" aria-label="Usual budget in rupees">
+        </div>
+        <button class="primary wide" id="submit">Log in</button>
+      </form>
+      <button id="demo" class="wide">✨ Try the demo account</button>
+      <p id="error" role="alert"></p>
+    </div>
   </section>
 
   <div id="app" hidden>
     <section id="chat" class="card">
+      <div id="mood">Finding a suggestion for you…</div>
       <div id="log" aria-live="polite"></div>
-      <div id="chips">
-        <button>Something spicy under 300 in 30 minutes</button>
-        <button>A vegetarian dinner without dairy under 350</button>
-        <button>Make it two</button>
-        <button>A dessert under 200</button>
-      </div>
+      <div id="chips"></div>
       <form id="send">
         <button type="button" id="mic" aria-label="Speak your order" title="Speak your order">🎤</button>
         <input id="text" placeholder="Type or tap the mic…" aria-label="Message" autocomplete="off" maxlength="500">
@@ -94,11 +121,11 @@
     <aside>
       <div class="card"><h3>🛒 Your cart</h3><div id="cart" class="muted">Cart is empty</div></div>
       <div class="card" id="order" hidden><h3>🛵 Live order</h3><div id="orderid" class="muted"></div><div id="steps"></div><button id="cancel">Cancel order</button></div>
-      <details class="card"><summary style="margin:0">👤 My food profile</summary>
-        <label>Diet<select id="pdiet"><option>veg</option><option>jain</option><option>eggetarian</option><option>nonveg</option></select></label>
-        <label>City<select id="pcity"><option>Bengaluru</option><option>Chennai</option><option>Delhi</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option></select></label>
+      <details class="card"><summary>👤 My food profile</summary>
+        <label>Diet<select id="pdiet"></select></label>
+        <label>City<select id="pcity"></select></label>
         <label>Allergies<input id="pallergens"></label>
-        <label>Budget (Rs)<input id="pbudget" type="number"></label>
+        <label>Budget (₹)<input id="pbudget" type="number"></label>
         <label>Address<input id="paddress"></label>
         <p><button id="save">Save profile</button> <span id="saved" class="muted"></span></p>
       </details>
@@ -108,8 +135,17 @@
 <script>
 const $ = id => document.getElementById(id);
 const STAGES = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
+const CITIES = {Bengaluru: [12.97, 77.59], Chennai: [13.08, 80.27], Delhi: [28.61, 77.21],
+                Hyderabad: [17.39, 78.49], Mumbai: [19.08, 72.88], Pune: [18.52, 73.86]};
+const DIETS = ["veg", "jain", "eggetarian", "nonveg"];
+const ALLERGIES = ["peanut", "tree_nut", "dairy", "gluten", "soy", "egg", "shellfish"];
+const LABELS = {search_restaurants: "Searching restaurants", get_menu: "Reading the menu",
+  add_to_cart: "Updating your cart", view_cart: "Checking your cart", preview_order: "Preparing your preview",
+  place_order: "Placing your order", track_order: "Tracking your order", cancel_order: "Cancelling your order",
+  add_restriction: "Saving your allergy or diet"};
 let token = sessionStorage.getItem("token");
-let orderId = null, busy = false, waitingForYes = false, speaking = false;
+let orderId = null, busy = false, waitingForYes = false, speaking = false, signingUp = false;
+let cart = {items: []}, work = null, mood = "";
 
 function el(tag, cls, text) {       // textContent only: text is never run as HTML
   const e = document.createElement(tag);
@@ -118,76 +154,131 @@ function el(tag, cls, text) {       // textContent only: text is never run as HT
   return e;
 }
 const headers = () => ({"Content-Type": "application/json", Authorization: "Bearer " + token});
+const list = id => $(id).value.split(",").map(s => s.trim()).filter(Boolean);
+const api = async path => { const r = await fetch(path, {headers: headers()}); if (r.status === 401) { logout(); throw new Error("signed out"); } return r.json(); };
 
-function add(node) {
-  $("log").append(node);
-  $("log").scrollTop = $("log").scrollHeight;
-  return node;
+function add(node) { $("log").append(node); $("log").scrollTop = $("log").scrollHeight; return node; }
+const bot = text => add(el("div", "msg bot", text));
+
+// ---------- sign up and log in ----------
+function pill(box, type, name, value, checked) {
+  const label = el("label"), input = el("input");
+  Object.assign(input, {type, name, value, checked});
+  label.append(input, el("span", "", value.replace("_", " ")));
+  $(box).append(label);
 }
+DIETS.forEach((d, i) => pill("diets", "radio", "diet", d, i === 0));
+ALLERGIES.forEach(a => pill("allergies", "checkbox", "allergy", a, false));
+for (const id of ["city", "pcity"]) Object.keys(CITIES).forEach(c => $(id).append(new Option(c)));
+DIETS.forEach(d => $("pdiet").append(new Option(d)));
 
-function show() {
-  $("auth").hidden = !!token;
-  $("app").hidden = $("logout").hidden = !token;
-  $("voice").hidden = !token || !window.speechSynthesis;
-  if (!token) return;
-  if (!$("log").children.length)
-    add(el("div", "msg bot", "Hi! I’m Genie. Tell me what you feel like eating. You can type or tap the mic."));
-  loadCart(); loadProfile();
+function mode(signup) {
+  signingUp = signup;
+  $("details").hidden = !signup;
+  $("tab-signup").className = signup ? "on" : "";
+  $("tab-login").className = signup ? "" : "on";
+  $("submit").textContent = signup ? "Create my account" : "Log in";
+  $("address").required = $("budget").required = signup;     // new users must fill these
+  $("error").textContent = "";
 }
+$("tab-login").onclick = () => mode(false);
+$("tab-signup").onclick = () => mode(true);
 
-function logout() {
-  token = orderId = null; waitingForYes = false;
-  sessionStorage.clear(); window.speechSynthesis?.cancel();
-  $("log").replaceChildren(); $("order").hidden = true; drawCart({items: []}); show();
-}
-
-async function enter(path, email, password) {
-  const body = {email, password};
-  if (path === "signup") Object.assign(body, {
-    diet: $("diet").value, city: $("city").value, address: $("address").value,
-    budget: Number($("budget").value), allergens: list("allergens")});
+async function enter(path, body) {
   $("error").textContent = "Please wait… (a sleeping server can take a minute)";
   try {
     const r = await fetch("/api/" + path, {method: "POST",
       headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
     const data = await r.json();
-    const hints = {401: "Wrong email or password. New here? Create an account below.",
-                   409: "This email already has an account. Press Log in with its password."};
-    if (!r.ok) return $("error").textContent = hints[r.status] ||
-      "Check the fields: a valid email, a password of 8+ characters and known allergy names.";
+    const hints = {401: "Wrong email or password. New here? Open the New user tab.",
+                   409: "This email already has an account. Open the Log in tab."};
+    if (!r.ok) return $("error").textContent = hints[r.status] || "Please check your details and try again.";
     token = data.token;
     sessionStorage.setItem("token", token);
     $("error").textContent = "";
+    $("account").reset();
     show();
   } catch { $("error").textContent = "Cannot reach the server. Please try again."; }
 }
+$("account").onsubmit = e => {
+  e.preventDefault();
+  const body = {email: $("email").value, password: $("password").value};
+  if (signingUp) Object.assign(body, {
+    diet: document.querySelector("[name=diet]:checked").value,
+    allergens: [...document.querySelectorAll("[name=allergy]:checked")].map(i => i.value),
+    city: $("city").value, address: $("address").value.trim(), budget: Number($("budget").value)});
+  enter(signingUp ? "signup" : "login", body);
+};
+$("demo").onclick = () => enter("login", {email: "demo@twiggy.test", password: "TwiggyDemo123"});
 
-const list = id => $(id).value.split(",").map(s => s.trim()).filter(Boolean);
+function show() {
+  $("auth").hidden = !!token;
+  $("app").hidden = $("logout").hidden = !token;
+  $("voice").hidden = !token || !window.speechSynthesis;
+  if (token) start().catch(() => {});
+}
+async function start() {
+  drawCart(await api("/api/cart"));
+  const profile = await loadProfile();
+  const usual = await api("/api/usual");
+  if (!$("log").children.length) bot(usual.length
+    ? `Welcome back! Your usual is ${usual[0].name} from ${usual[0].restaurant}. Want it again?`
+    : "Hi! I’m Genie. Tell me what you feel like eating. You can type or tap the mic.");
+  await suggest(profile.city, usual);
+}
+function logout() {
+  token = orderId = null; waitingForYes = false;
+  sessionStorage.clear(); window.speechSynthesis?.cancel();
+  $("log").replaceChildren(); $("chips").replaceChildren(); $("order").hidden = true; drawCart({items: []}); show();
+}
+$("logout").onclick = logout;
 
-function drawCart(c) {
-  const box = $("cart");
-  if (!c.items.length) return box.replaceChildren(el("span", "", "Cart is empty"));
+// ---------- suggestions from time of day and weather ----------
+async function suggest(city, usual) {
+  const hour = new Date().getHours();
+  const meal = hour < 11 ? "breakfast" : hour < 16 ? "lunch" : hour < 19 ? "snack" : "dinner";
+  let weather = "", idea = `A good ${meal} under 300`;
+  try {
+    const [lat, lon] = CITIES[city];
+    const data = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation`,
+      {signal: AbortSignal.timeout(4000)})).json();
+    const t = Math.round(data.current.temperature_2m), rain = data.current.precipitation > 0;
+    weather = ` · ${rain ? "🌧️ rainy" : "🌤️"} ${t}°C in ${city} (Open-Meteo)`;
+    if (rain) idea = `Something hot and spicy for ${meal}`;
+    else if (t >= 30) idea = "A cool dessert under 200";
+  } catch { /* no weather: the time of day is enough */ }
+  if (!token) return;
+  $("mood").textContent = `Good time for ${meal}${weather}`;
+  const ideas = [idea, "Something spicy under 300 in 30 minutes", "A vegetarian dinner without dairy under 350",
+                 "Make it two", "Kuch spicy chahiye 300 ke andar"];
+  if (usual.length) ideas.unshift("🔁 Order my usual");
+  $("chips").replaceChildren(...ideas.map(t => { const b = el("button", "", t); b.type = "button"; b.onclick = () => send(t.replace("🔁 ", "")); return b; }));
+}
+
+// ---------- cart, profile, order ----------
+function rows(c) {
   const line = (a, b, cls) => { const d = el("div", "row " + (cls || "")); d.append(el("span", "", a), el("span", "", b)); return d; };
-  box.replaceChildren(el("b", "", c.restaurant_name),
-    ...c.items.map(i => line(i.quantity + " × " + i.name, "₹" + i.price * i.quantity)),
-    line("Total", "₹" + c.total, "total"));
-  if (c.eta_minutes) box.append(el("div", "muted", "About " + c.eta_minutes + " minutes"));
+  return [...c.items.map(i => line(i.quantity + " × " + i.name, "₹" + i.price * i.quantity)), line("Total", "₹" + c.total, "total")];
 }
-
-async function loadCart() {
-  const r = await fetch("/api/cart", {headers: headers()});
-  if (r.status === 401) return logout();
-  if (r.ok) drawCart(await r.json());
+function drawCart(c) {
+  cart = c;
+  if (!c.items.length) return $("cart").replaceChildren(el("span", "", "Cart is empty"));
+  $("cart").replaceChildren(el("b", "", c.restaurant_name), ...rows(c),
+    el("div", "muted", "About " + c.eta_minutes + " minutes"));
 }
-
 async function loadProfile() {
-  const r = await fetch("/api/me", {headers: headers()});
-  if (!r.ok) return;
-  const p = await r.json();
+  const p = await api("/api/me");
   $("pdiet").value = p.diet; $("pcity").value = p.city; $("pbudget").value = p.budget;
   $("pallergens").value = p.allergens.join(", "); $("paddress").value = p.address;
+  return p;
 }
-
+$("save").onclick = async () => {
+  const r = await fetch("/api/me", {method: "PUT", headers: headers(), body: JSON.stringify({
+    diet: $("pdiet").value, city: $("pcity").value, address: $("paddress").value,
+    budget: Number($("pbudget").value), allergens: list("pallergens")})});
+  $("saved").textContent = r.ok ? "Saved ✓" : "Please check the fields";
+  if (r.ok) await start();
+};
 function showOrder(id, status) {
   orderId = id;
   $("order").hidden = false;
@@ -197,14 +288,17 @@ function showOrder(id, status) {
     el("div", "step" + (i <= at ? " done" : ""), (i <= at ? "● " : "○ ") + s.replaceAll("_", " "))));
   $("cancel").hidden = !(at === 0 || at === 1);
 }
-
 setInterval(async () => {
-  if (!token || !orderId) return;
-  const r = await fetch("/api/orders/" + orderId, {headers: headers()});
-  if (r.ok) showOrder(orderId, (await r.json()).status);
+  if (token && orderId) showOrder(orderId, (await api("/api/orders/" + orderId)).status);
 }, 15000);
+$("cancel").onclick = async () => {
+  const r = await fetch("/api/orders/" + orderId + "/cancel", {method: "POST", headers: headers()});
+  const data = await r.json();
+  if (r.ok) showOrder(orderId, data.status); else bot(data.detail);
+};
 
-function say(text) {                // speech out
+// ---------- chat ----------
+function say(text) {
   if (!speaking || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(
@@ -212,58 +306,69 @@ function say(text) {                // speech out
   u.lang = "en-IN";
   speechSynthesis.speak(u);
 }
-
+function progress(name, args) {       // friendly steps; the exact tool calls stay one tap away
+  if (!work) {
+    const box = el("details", "work");
+    box.append(el("summary"));
+    work = add(box);
+  }
+  work.firstChild.textContent = "✨ " + (LABELS[name] || "Working") + "…";
+  work.append(el("code", "", name + " " + JSON.stringify(args)));
+}
 function reply(text) {
-  add(el("div", "msg bot", text));
+  if (work) work.firstChild.textContent = `✓ Done in ${work.children.length - 1} steps · see details`;
   waitingForYes = text.includes('Type "yes"');
-  if (waitingForYes) {
-    const row = el("div", "actions");
-    const yes = el("button", "primary confirm", "✅ Yes, place order");
-    const no = el("button", "confirm", "✏️ Change something");
+  if (waitingForYes && cart.items.length) {
+    const card = el("div", "preview");
+    const note = text.split("\n")[0].startsWith("Saved to your profile") ? el("div", "muted", text.split("\n")[0]) : "";
+    card.append(note, el("b", "", "🧾 Your order from " + cart.restaurant_name), ...rows(cart),
+      el("div", "muted", "About " + cart.eta_minutes + " minutes. Nothing is ordered yet."));
+    const actions = el("div", "actions");
+    const yes = el("button", "primary confirm", "✅ Yes, place order"), no = el("button", "confirm", "✏️ Change something");
     yes.onclick = () => send("yes");
     no.onclick = () => { $("text").placeholder = "What should I change?"; $("text").focus(); };
-    row.append(yes, no);
-    add(row);
-  }
-  say(text);
+    actions.append(yes, no);
+    card.append(actions);
+    add(card);
+  } else bot(text);
+  say(text.replace('Type "yes" to place it.', "Tap yes to place it."));
 }
-
 function handle(e) {
-  if (e.type === "tool") add(el("div", "tool", "🔧 " + e.name + " " + JSON.stringify(e.args)));
+  if (e.type === "tool") progress(e.name, e.args);
   if (e.type === "cart") drawCart(e.cart);
   if (e.type === "order") showOrder(e.order_id, e.status);
-  if (e.type === "reply") { reply(e.text); loadProfile(); }
+  if (e.type === "reply") { reply(e.text); loadProfile().catch(() => {}); }
 }
-
 async function send(message) {
   message = message.trim();
   if (!message || busy) return;
-  busy = true; $("go").disabled = true; waitingForYes = false;
+  busy = true; $("go").disabled = true; waitingForYes = false; work = null;
   document.querySelectorAll(".confirm").forEach(b => b.disabled = true);
   add(el("div", "msg me", message));
   $("text").value = "";
-  const wait = add(el("div", "msg bot", "Genie is thinking…"));
+  const wait = bot("Genie is thinking…");
   try {
     const r = await fetch("/api/chat", {method: "POST", headers: headers(), body: JSON.stringify({message})});
     if (r.status === 401) return logout();
     if (!r.ok) throw new Error();
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
     let buffer = "";
-    while (true) {                  // show each event as it arrives
+    while (true) {
       const {value, done} = await reader.read();
       if (done) break;
       buffer += value;
       const lines = buffer.split("\n");
       buffer = lines.pop();
-      lines.filter(Boolean).forEach(line => { handle(JSON.parse(line)); $("log").append(wait); });
+      lines.filter(Boolean).forEach(line => { handle(JSON.parse(line)); add(wait); });
     }
-  } catch { add(el("div", "msg bot", "Connection problem. Please try again.")); }
+  } catch { bot("Connection problem. Please try again."); }
   finally { wait.remove(); busy = false; $("go").disabled = false; }
 }
+$("send").onsubmit = e => { e.preventDefault(); send($("text").value); };
 
-// ---------- speech in ----------
+// ---------- voice ----------
 const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!Recognition) $("mic").hidden = true;       // e.g. Firefox: typing still works
+if (!Recognition) $("mic").hidden = true;
 else {
   const mic = new Recognition();
   mic.lang = "en-IN";
@@ -271,48 +376,22 @@ else {
   let heard = "", on = false;
   mic.onstart = () => { on = true; heard = ""; $("mic").classList.add("on"); $("text").placeholder = "Listening…"; };
   mic.onresult = e => { heard = [...e.results].map(r => r[0].transcript).join(""); $("text").value = heard; };
-  mic.onerror = e => {
-    if (e.error === "not-allowed") add(el("div", "msg bot", "Please allow microphone access in your browser, then try again."));
-  };
+  mic.onerror = e => { if (e.error === "not-allowed") bot("Please allow microphone access in your browser, then try again."); };
   mic.onend = () => {
     on = false;
     $("mic").classList.remove("on"); $("text").placeholder = "Type or tap the mic…";
     if (!heard) return;
-    // A misheard word must never spend money: confirmations need a tap.
-    if (waitingForYes) { $("text").focus(); return; }
-    speaking = true; drawVoice();               // spoke to us, so speak back
+    if (waitingForYes) { $("text").focus(); return; }   // a misheard word must never spend money
+    speaking = true; drawVoice();
     send(heard);
   };
-  $("mic").onclick = () => {
-    if (on) return mic.stop();
-    window.speechSynthesis?.cancel();
-    mic.start();
-  };
+  $("mic").onclick = () => { if (on) return mic.stop(); window.speechSynthesis?.cancel(); mic.start(); };
 }
-
 function drawVoice() {
   $("voice").textContent = speaking ? "🔊 Voice on" : "🔇 Voice off";
   $("voice").setAttribute("aria-pressed", speaking);
 }
 $("voice").onclick = () => { speaking = !speaking; if (!speaking) window.speechSynthesis?.cancel(); drawVoice(); };
-$("send").onsubmit = e => { e.preventDefault(); send($("text").value); };
-$("chips").onclick = e => { if (e.target.tagName === "BUTTON") send(e.target.textContent); };
-$("login").onclick = () => enter("login", $("email").value, $("password").value);
-$("signup").onclick = () => enter("signup", $("email").value, $("password").value);
-$("demo").onclick = () => enter("login", "demo@twiggy.test", "TwiggyDemo123");
-$("logout").onclick = logout;
-$("save").onclick = async () => {
-  const r = await fetch("/api/me", {method: "PUT", headers: headers(), body: JSON.stringify({
-    diet: $("pdiet").value, city: $("pcity").value, address: $("paddress").value,
-    budget: Number($("pbudget").value), allergens: list("pallergens")})});
-  $("saved").textContent = r.ok ? "Saved ✓" : "Please check the fields";
-  if (r.ok) loadProfile();
-};
-$("cancel").onclick = async () => {
-  const r = await fetch("/api/orders/" + orderId + "/cancel", {method: "POST", headers: headers()});
-  const data = await r.json();
-  if (r.ok) showOrder(orderId, data.status); else add(el("div", "msg bot", data.detail));
-};
 show();
 </script>
 </body>

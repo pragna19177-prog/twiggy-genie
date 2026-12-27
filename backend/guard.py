@@ -14,7 +14,10 @@ def restrictions(text: str) -> tuple[set, str | None]:
     text = text.lower().replace("’", "'")
     words = []
     for pattern in (rf"\b(?:no|without|avoid)\s+{WORD}\b", rf"\b{WORD}[- ]free\b",
-                    rf"\b{WORD}\s+allerg"):
+                    rf"\b{WORD}\s+allerg",
+                    # Hinglish: "bina peanut", "egg nahi", "milk se allergy"
+                    rf"\bbina\s+{WORD}\b", rf"\b{WORD}\s+(?:nahi|nahin|mat)\b",
+                    rf"\b{WORD}\s+se\s+allerg"):
         words += re.findall(pattern, text)
     for phrase in re.findall(r"\ballergic to ([^.!?;]+)", text):
         words += re.findall(rf"\b{WORD}\b", phrase)
@@ -24,7 +27,7 @@ def restrictions(text: str) -> tuple[set, str | None]:
     diet = None
     if re.search(r"\bjain\b", plain):
         diet = "jain"
-    elif re.search(r"\b(?:vegetarian|pure veg|i am veg|i'm veg)\b", plain):
+    elif re.search(r"\b(?:vegetarian|shakahari|pure veg|i am veg|i'm veg|veg (?:hoon|hu|hun))\b", plain):
         diet = "veg"
     elif re.search(r"\beggetarian\b", plain):
         diet = "eggetarian"
@@ -38,6 +41,9 @@ def limits(messages: list[str]) -> tuple[int | None, int | None]:
         text = text.lower().replace(",", "")
         found = re.search(r"\b(?:under|below|less than|within|max|budget(?: of| is)?)\s*"
                           r"(?:rs\.?|₹|inr|rupees)?\s*(\d{2,6})\b(?!\s*min)", text)
+        # Also "300 ke andar" (Hinglish), or a reply that is only an amount: "500".
+        found = (found or re.search(r"\b(\d{2,6})\s*(?:ke andar|se kam)\b", text)
+                 or re.fullmatch(r"\s*(?:rs\.?|₹)?\s*(\d{2,6})\s*(?:rs|rupees)?\s*", text))
         if found:
             price = int(found.group(1))
         found = re.search(r"\b(\d{1,3})\s*(?:min|mins|minutes)\b", text)

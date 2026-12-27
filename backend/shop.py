@@ -2,6 +2,7 @@
 import math
 import secrets
 import time
+from collections import Counter
 
 from sqlalchemy import delete, select, update
 
@@ -62,6 +63,28 @@ def dish_info(dish: Dish, travel: int) -> dict:
     return {"dish_id": dish.id, "name": dish.name, "price": dish.price, "veg_type": dish.veg_type,
             "spice_level": dish.spice_level, "allergens": dish.allergens,
             "rating": dish.rating, "eta_minutes": dish.prep_minutes + travel}
+
+
+# ---------- memory from past orders ----------
+
+def favourites(user: User) -> list[dict]:
+    """The user's most ordered dishes, leaving out any that are no longer safe for them."""
+    with SessionLocal() as session:
+        orders = session.scalars(select(Order).where(Order.user_id == user.id,
+                                                     Order.cancelled.is_(False))).all()
+        counts = Counter()
+        for order in orders:
+            for item in order.cart["items"]:
+                counts[item["dish_id"]] += item["quantity"]
+        result = []
+        for dish_id, times in counts.most_common():
+            dish = session.get(Dish, dish_id)
+            restaurant = session.get(Restaurant, dish.restaurant_id)
+            if (unsafe_reason(user, dish) is None and restaurant.is_open
+                    and restaurant.city == user.city):
+                result.append({"dish_id": dish_id, "name": dish.name,
+                               "restaurant": restaurant.name, "times": times})
+        return result[:3]
 
 
 # ---------- search and menu ----------

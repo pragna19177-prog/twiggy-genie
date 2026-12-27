@@ -58,3 +58,10 @@ def test_spoken_rules_and_limits_are_read_by_code():
     assert guard.restrictions("egg fried rice, I am non-vegetarian") == (set(), None)
     assert guard.limits(["spicy under 300 in 30 minutes"]) == (300, 30)
     assert guard.limits(["within 45 minutes"]) == (None, 45)
+
+
+def test_hinglish_and_bare_number():
+    assert guard.restrictions("bina peanut ke, main veg hoon") == ({"peanut"}, "veg")
+    assert guard.restrictions("mujhe milk se allergy hai") == ({"dairy"}, None)
+    assert guard.limits(["spicy khana 300 ke andar"]) == (300, None)
+    assert guard.limits(["spicy under 300 in 30 minutes", "500"]) == (500, 30)

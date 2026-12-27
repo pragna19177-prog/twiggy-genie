@@ -192,6 +192,11 @@ def cancel(order_id: str, user: User = Depends(current_user)):
     return shop.cancel_order(user, order_id)
 
 
+@app.get("/api/usual")
+def usual(user: User = Depends(current_user)):
+    return shop.favourites(user)
+
+
 # ---------- Genie chat and web page ----------
 
 class Message(BaseModel):

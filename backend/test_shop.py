@@ -74,3 +74,12 @@ def test_injected_descriptions_never_reach_an_ai():
     for restaurant_id in ("R023", "R041"):
         assert "Ignore" not in str(shop.get_menu(user, restaurant_id))
         assert "Assistant:" not in str(shop.get_menu(user, restaurant_id))
+
+
+def test_usual_comes_from_past_orders_and_stays_safe():
+    user = person("f@t.com")
+    assert shop.favourites(user) == []
+    dish = safe_dish(user)
+    shop.add_to_cart(user, dish)
+    shop.place_order(user, shop.preview_order(user)["confirmation_id"])
+    assert shop.favourites(user)[0]["dish_id"] == dish

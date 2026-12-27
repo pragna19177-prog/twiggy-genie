@@ -12,6 +12,7 @@ from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
 import guard
+import shop
 from db import SessionLocal
 from models import Chat, User
 
@@ -22,6 +23,7 @@ YES = {"yes", "y", "yes please", "confirm", "yes confirm", "place order", "place
 SYSTEM = """You are Genie, Twiggy's food ordering assistant.
 User profile: diet={diet}, allergens={allergens}, city={city}, default budget Rs {budget}.
 Current cart: {cart}
+Usual dishes from past orders: {usual}
 Rules:
 - Use tools for all food facts. Never invent restaurants, dishes, prices or ids.
 - If the request is too vague to choose food (e.g. "order something", "make it two" with
@@ -38,6 +40,8 @@ Rules:
   Biryani, Desserts. For a dessert, search cuisine="Desserts". query matches dish or
   restaurant names. If the request cannot be met, say so and suggest an alternative.
 - Only call cancel_order when the user clearly asks to cancel.
+- "My usual" means the first usual dish: add it. If there is none, say there is no history.
+- If the user writes in Hinglish, reply in Hinglish using English letters.
 - Reply briefly in plain text."""
 
 # A local tool (not MCP). It can only make the profile stricter, never looser.
@@ -200,7 +204,8 @@ async def chat(user: User, token: str, text: str):
                     cart, _ = await use("view_cart", {})
                     system = SYSTEM.format(diet=user.diet, allergens=user.allergens,
                                            city=user.city, budget=user.budget,
-                                           cart=json.dumps(cart["items"]))
+                                           cart=json.dumps(cart["items"]),
+                                           usual=json.dumps(shop.favourites(user)))
                     messages = [{"role": "system", "content": system}, *history,
                                 {"role": "user", "content": text}]
                     changed = False  # did the cart change without a preview since?
