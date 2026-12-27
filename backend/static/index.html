@@ -80,15 +80,23 @@
   @keyframes float{50%{transform:translateY(-24px) rotate(14deg)}}
   .hero h1 em{font-style:normal;color:#ffd166}
   header{background:linear-gradient(90deg,#2b0f06,#7a1f08);border:0;color:#fff}
-  .food.surprise{background:linear-gradient(140deg,#5f0f8a,#e0218a,#ff9f1c);background-size:200% 200%;animation:shine 3s ease infinite}
-  @keyframes shine{50%{background-position:100% 100%}}
-  #spin{position:fixed;inset:0;z-index:20;display:grid;place-content:center;text-align:center;background:rgba(43,15,6,.88);color:#fff;font-weight:800;font-size:22px}
-  #spin div{font-size:110px}
   .confetti{position:fixed;top:-40px;z-index:30;font-size:28px;pointer-events:none;animation:fall 2.4s ease-in forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(420deg)}}
   .track{position:relative;height:8px;border-radius:8px;background:#f1e3d8;margin:30px 14px 12px}
   .track i{display:block;height:100%;border-radius:8px;background:var(--grad);transition:width 1s}
-  .track span{position:absolute;bottom:4px;font-size:24px;transform:translateX(-50%);transition:left 1s}
+  .track span{position:absolute;bottom:4px;font-size:24px;transform:translateX(-50%)scaleX(-1);transition:left 1s}
+  .food.dialcard{background:linear-gradient(140deg,#2b0f06,#c1121f,#ff9f1c)}
+  #dial{position:fixed;inset:0;z-index:20;background:rgba(35,12,4,.75);display:grid;place-items:center;padding:12px}
+  .sheet{width:min(920px,100%);max-height:92vh;overflow:auto;background:#1d100b;color:#fff;border-radius:26px;padding:22px}
+  .sheet h2{margin:0}.sheet .muted{color:#d9c3b6}
+  .sheet header{background:none;padding:0;color:#fff}
+  .sliders{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:16px 0}
+  .sliders label{font-size:14px;font-weight:600}.sliders input{width:100%;padding:0;accent-color:#ff9f1c;border:0;background:none}
+  #found{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+  .dish{background:#fff;color:var(--ink);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;animation:in .25s}
+  .dish .food{height:96px}.safe{color:#2b8a3e;font-size:12px;font-weight:600}
+  .dish button{margin-top:auto}
+  @media(max-width:820px){.sliders{grid-template-columns:1fr}}
   @media(max-width:820px){#app,#auth{grid-template-columns:1fr}.hero{padding:26px}.hero h1{font-size:28px}.hero ul{display:none}#chat{height:76vh}main{padding:10px}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -101,7 +109,6 @@
     <button id="logout" hidden>Log out</button>
   </div>
 </header>
-<div id="spin" hidden><div></div>Picking something delicious…</div>
 <main>
   <section id="auth" class="card">
     <div class="hero">
@@ -162,6 +169,18 @@
     </aside>
   </div>
 </main>
+<div id="dial" hidden role="dialog" aria-label="Craving Dial">
+  <div class="sheet">
+    <header><div><h2>🎛️ Craving Dial</h2><div class="muted">Real dishes that fit your diet and allergies. Slide and tap.</div></div><button id="closedial">✕ Close</button></header>
+    <div class="sliders">
+      <label><span id="vspice"></span><input type="range" id="spice" min="0" max="5" value="0"></label>
+      <label><span id="vprice"></span><input type="range" id="price" min="100" max="800" step="50" value="400"></label>
+      <label><span id="vtime"></span><input type="range" id="time" min="20" max="90" step="5" value="60"></label>
+    </div>
+    <p><select id="cuisine" aria-label="Cuisine"></select> <span id="count" class="muted"></span></p>
+    <div id="found"></div>
+  </div>
+</div>
 <script>
 const $ = id => document.getElementById(id);
 const STAGES = ["PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED"];
@@ -203,32 +222,13 @@ function photo([file, label, emoji], tag = "div", title = label) {
   return tile;
 }
 $("mosaic").append(...FOODS.map(f => photo(f)));
-$("cravings").append(...FOODS.map(f => { const b = photo(f, "button"); b.onclick = () => send(f[4]); return b; }));
+$("cravings").append(...FOODS.map(f => { const b = photo(f, "button"); b.onclick = () => openDial(f[1]); return b; }));
 
 ["🍕","🌶️","🍩","🥘","🍢","🧁"].forEach((icon, i) => {
   const f = el("span", "float", icon);
   f.style.cssText = `left:${[6,78,62,12,86,40][i]}%;top:${[8,6,84,78,48,3][i]}%;animation-delay:${-i}s`;
   document.querySelector(".hero").append(f);
 });
-
-// "Surprise me": a quick food roulette, then an ordinary request (all safety checks apply).
-function surprise() {
-  if (busy) return;
-  const pick = FOODS[Math.floor(Math.random() * FOODS.length)], face = $("spin").firstChild;
-  let n = 0;
-  $("spin").hidden = false;
-  const timer = setInterval(() => {
-    face.textContent = FOODS[n++ % FOODS.length][2];
-    if (n < 16) return;
-    clearInterval(timer);
-    face.textContent = pick[2];
-    setTimeout(() => { $("spin").hidden = true; send(pick[4] + ", surprise me"); }, 600);
-  }, 90);
-}
-const lucky = photo(["none", "Surprise me", "🎲"], "button");
-lucky.classList.add("surprise");
-lucky.onclick = surprise;
-$("cravings").prepend(lucky);
 
 function celebrate() {
   for (let i = 0; i < 28; i++) {
@@ -239,6 +239,11 @@ function celebrate() {
     setTimeout(() => c.remove(), 3500);
   }
 }
+
+const dialCard = photo(["none", "Craving Dial", "🎛️"], "button");
+dialCard.classList.add("dialcard");
+dialCard.onclick = () => openDial();
+$("cravings").prepend(dialCard);
 
 function add(node) { $("log").append(node); $("log").scrollTop = $("log").scrollHeight; return node; }
 const bot = text => add(el("div", "msg bot", text));
@@ -408,22 +413,113 @@ function reply(text) {
   if (work) work.className = "work done";
   waitingForYes = text.includes('Type "yes"');
   if (waitingForYes && cart.items.length) {
-    const card = el("div", "preview");
-    const note = text.split("\n")[0].startsWith("Saved to your profile") ? el("div", "muted", text.split("\n")[0]) : "";
-    const names = cart.items.map(i => i.name).join(" ");
-    const match = FOODS.find(f => f[3].test(names)) || ["dish", "Your meal", "🍽️"];
-    card.append(note, photo(match, "div", cart.items[0].name), el("b", "", "🧾 Your order from " + cart.restaurant_name), ...rows(cart),
-      el("div", "muted", "About " + cart.eta_minutes + " minutes. Nothing is ordered yet."));
-    const actions = el("div", "actions");
-    const yes = el("button", "primary confirm", "✅ Yes, place order"), no = el("button", "confirm", "✏️ Change something");
-    yes.onclick = () => send("yes");
-    no.onclick = () => { $("text").placeholder = "What should I change?"; $("text").focus(); };
-    actions.append(yes, no);
-    card.append(actions);
-    add(card);
+    const first = text.split("\n")[0];
+    previewCard(first.startsWith("Saved to your profile") ? first : "", () => send("yes"));
   } else bot(text);
   say(text.replace('Type "yes" to place it.', "Tap yes to place it."));
 }
+function previewCard(note, onYes) {
+  const card = el("div", "preview");
+  const names = cart.items.map(i => i.name).join(" ");
+  const match = FOODS.find(f => f[3].test(names)) || ["dish", "Your meal", "🍽️"];
+  card.append(el("div", "muted", note), photo(match, "div", cart.items[0].name),
+    el("b", "", "🧾 Your order from " + cart.restaurant_name), ...rows(cart),
+    el("div", "muted", "About " + cart.eta_minutes + " minutes. Nothing is ordered yet."));
+  const actions = el("div", "actions");
+  const yes = el("button", "primary confirm", "✅ Yes, place order"), no = el("button", "confirm", "✏️ Change something");
+  yes.onclick = onYes;
+  no.onclick = () => { $("text").placeholder = "What should I change?"; $("text").focus(); };
+  actions.append(yes, no);
+  card.append(actions);
+  add(card);
+}
+
+// ---------- Craving Dial: live results from the same rules as Genie, without the AI ----------
+let direct = null, timer = null, latest = 0;
+async function post(path, body) {
+  const r = await fetch(path, {method: "POST", headers: headers(), body: JSON.stringify(body || {})});
+  const data = await r.json();
+  if (!r.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Something went wrong.");
+  return data;
+}
+["", "Biryani", "South Indian", "Chinese", "North Indian", "Desserts", "Street Food", "Healthy", "Seafood"]
+  .forEach(c => $("cuisine").append(new Option(c || "Any cuisine", c)));
+
+function openDial(cuisine = "") {
+  $("cuisine").value = cuisine;
+  $("dial").hidden = false;
+  search();
+}
+async function search() {
+  const spice = +$("spice").value, price = +$("price").value, time = +$("time").value, mine = ++latest;
+  $("vspice").textContent = spice ? "Spice: at least " + "🌶️".repeat(spice) : "Spice: any";
+  $("vprice").textContent = "Up to ₹" + price + " a dish";
+  $("vtime").textContent = "Within " + time + " minutes";
+  const query = new URLSearchParams({cuisine: $("cuisine").value, min_spice: spice, max_price: price, max_eta: time});
+  const results = await api("/api/restaurants?" + query);
+  if (mine !== latest) return;                    // an older, slower answer: ignore it
+  const seen = new Set();
+
+const cards = results.flatMap(r => r.matching_dishes
+  .filter(d => {
+    const key = `${r.name}|${d.name}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  })
+  .map(d => {
+    const card = el("div", "dish");
+    const match = FOODS.find(f => f[1] === r.cuisine) || ["dish", r.cuisine, "🍽️"];
+    const button = el("button", "primary", "Order this");
+    button.onclick = () => pick(r, d);
+    card.append(photo(match, "div", r.cuisine), el("b", "", d.name),
+      el("div", "muted", r.name + " · ⭐ " + r.rating),
+      el("div", "", `₹${d.price} · ${d.eta_minutes} min ${"🌶️".repeat(d.spice_level)}`),
+      el("div", "safe", "✓ Fits your diet and allergies"), button);
+    return card;
+  }));
+  $("count").textContent = cards.length ? cards.length + " picks for you"
+    : "Nothing matches in your city. Try another cuisine or move the sliders.";
+  $("found").replaceChildren(...cards);
+}
+for (const id of ["spice", "price", "time", "cuisine"])
+  $(id).oninput = () => { clearTimeout(timer); timer = setTimeout(search, 250); };
+$("closedial").onclick = () => $("dial").hidden = true;
+
+async function pick(restaurant, dish) {
+  if (busy) return;
+  busy = true;
+  try {
+    let replaced = "";
+    const current = await api("/api/cart");
+    if (current.items.length && current.restaurant_id !== restaurant.restaurant_id) {
+      for (const i of current.items) await post("/api/cart", {dish_id: i.dish_id, quantity: 0});
+      replaced = "Your earlier cart was from another restaurant, so I replaced it.";
+    }
+    drawCart(await post("/api/cart", {dish_id: dish.dish_id, quantity: 1}));
+    const preview = await post("/api/orders/preview");
+    drawCart(preview);
+    document.querySelectorAll(".confirm").forEach(b => b.disabled = true);
+    $("dial").hidden = true;
+    direct = {id: preview.confirmation_id, large: preview.needs_extra_confirmation, asked: false};
+    waitingForYes = true;
+    previewCard(replaced, confirmDirect);
+  } catch (error) { $("dial").hidden = true; bot(error.message); }
+  finally { busy = false; }
+}
+async function confirmDirect() {
+  if (!direct || busy) return;
+  if (direct.large && !direct.asked) { direct.asked = true; return bot('This order is above ₹2000. Type "yes" to confirm again.'); }
+  busy = true;
+  try {
+    const order = await post("/api/orders", {confirmation_id: direct.id, confirm_large_order: direct.large});
+    document.querySelectorAll(".confirm").forEach(b => b.disabled = true);
+    bot(`Order placed. ID ${order.order_id}, total ₹${order.total}.`);
+    drawCart({items: []}); showOrder(order.order_id, order.status); celebrate();
+  } catch (error) { bot(error.message); }
+  finally { direct = null; waitingForYes = false; busy = false; }
+}
+
 function handle(e) {
   if (e.type === "tool") progress(e.name, e.args);
   if (e.type === "cart") drawCart(e.cart);
@@ -433,6 +529,8 @@ function handle(e) {
 async function send(message) {
   message = message.trim();
   if (!message || busy) return;
+  if (direct && /^(yes|yes please|confirm|haan)[.!]?$/i.test(message)) { $("text").value = ""; return confirmDirect(); }
+  direct = null;
   busy = true; $("go").disabled = true; waitingForYes = false; work = null;
   document.querySelectorAll(".confirm").forEach(b => b.disabled = true);
   add(el("div", "msg me", message));

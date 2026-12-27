@@ -56,6 +56,7 @@ Tests (temporary database, no API key needed): `python -m pytest backend`
 | G2 Order history memory | "Order my usual" uses the most ordered dishes that are still safe |
 | Bonus: Hinglish | Typed Hinglish, with common allergy, diet and price phrases checked in code |
 | Bonus: time and weather suggestions | Based on the local time and Open-Meteo weather for the user's city |
+| Craving Dial | Spice, budget and time sliders show safe dishes live, using the REST API and the same ordering rules, without the AI |
 | Group orders | Not built |
 
 ## Assumptions and limitations
