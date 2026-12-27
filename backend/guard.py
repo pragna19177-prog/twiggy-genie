@@ -44,6 +44,7 @@ def limits(messages: list[str]) -> tuple[int | None, int | None]:
         # Also "300 ke andar" (Hinglish), or a reply that is only an amount: "500".
         found = (found or re.search(r"\b(\d{2,6})\s*(?:ke andar|se kam)\b", text)
                  or re.fullmatch(r"\s*(?:rs\.?|₹)?\s*(\d{2,6})\s*(?:rs|rupees)?\s*", text))
+        found = found or re.search(r"\b(?:raise|increase)\b[^\d]{0,30}(\d{2,6})\b(?!\s*min)", text)
         if found:
             price = int(found.group(1))
         found = re.search(r"\b(\d{1,3})\s*(?:min|mins|minutes)\b", text)

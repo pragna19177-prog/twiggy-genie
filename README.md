@@ -50,7 +50,7 @@ Tests (temporary database, no API key needed): `python -m pytest backend`
 | M4 Genie agent with preview and "yes" | Done |
 | M5 Guardrails in code | Done, with the limits listed below |
 | M6 Eval script | Done; results below |
-| G1 Live tool-call trace | Friendly progress steps, streamed; tap to see the exact tool calls. Reply text arrives at once |
+| G1 Live tool-call trace | Friendly progress is streamed; the **🔧 Tool calls** button shows the exact calls. Reply text arrives at once |
 | G3 Live tracking | The page polls every 15 seconds (not SSE or WebSocket) |
 | Bonus: voice in and out | Browser speech recognition and synthesis (works best in Chrome or Edge). A spoken "yes" is not auto-sent; confirming needs a tap |
 | G2 Order history memory | "Order my usual" uses the most ordered dishes that are still safe |

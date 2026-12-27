@@ -42,6 +42,8 @@ Rules:
 - Only call cancel_order when the user clearly asks to cancel.
 - "My usual" means the first usual dish: add it. If there is none, say there is no history.
 - If the user writes in Hinglish, reply in Hinglish using English letters.
+- You cannot change a price limit the user gave. If it is too low, ask them to type the new
+  limit, for example "under 600". Do not ask them to answer yes for this.
 - Reply briefly in plain text."""
 
 # A local tool (not MCP). It can only make the profile stricter, never looser.

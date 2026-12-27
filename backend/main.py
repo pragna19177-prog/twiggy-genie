@@ -8,6 +8,7 @@ from typing import Annotated, Literal
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.security import HTTPAuthorizationCredentials
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, BeforeValidator, Field
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
@@ -215,6 +216,9 @@ def chat(body: Message, user: User = Depends(current_user),
 @app.get("/")
 def page():
     return FileResponse(Path(__file__).parent / "static" / "index.html")
+
+
+app.mount("/img", StaticFiles(directory=Path(__file__).parent / "static" / "img"), name="img")
 
 
 # Keep this last: it serves /mcp, and the routes above are checked first.

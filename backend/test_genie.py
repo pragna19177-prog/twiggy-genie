@@ -65,3 +65,7 @@ def test_hinglish_and_bare_number():
     assert guard.restrictions("mujhe milk se allergy hai") == ({"dairy"}, None)
     assert guard.limits(["spicy khana 300 ke andar"]) == (300, None)
     assert guard.limits(["spicy under 300 in 30 minutes", "500"]) == (500, 30)
+
+
+def test_raising_the_limit():
+    assert guard.limits(["spicy under 300", "increase it to 600"]) == (600, None)

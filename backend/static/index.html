@@ -37,7 +37,7 @@
   .pills input:checked+span{background:var(--brand);border-color:var(--brand);color:#fff}
   #error{color:#c92a2a;min-height:1.2em;font-size:14px}
   #app{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
-  #chat{display:flex;flex-direction:column;height:calc(100vh - 104px);min-height:480px;padding:0;overflow:hidden}
+  #chat{display:flex;flex-direction:column;height:calc(100vh - 104px);min-height:600px;padding:0;overflow:hidden}
   #mood{padding:12px 18px;background:#fff3e6;font-size:14px;border-bottom:1px solid var(--line)}
   #log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:11px}
   .msg{max-width:85%;padding:12px 16px;border-radius:20px;white-space:pre-wrap;line-height:1.5;animation:in .25s}
@@ -45,7 +45,7 @@
   .bot{align-self:flex-start;background:#fbf2ea;border-bottom-left-radius:5px}
   .me{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:5px}
   .work{align-self:flex-start;font-size:13px;color:var(--mute)}
-  .work summary{cursor:pointer}.work code{display:block;font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+  .work code{font-size:11px;margin-top:4px;overflow-wrap:anywhere}
   .preview{align-self:flex-start;width:min(440px,100%);border:2px solid #ffd3b5;border-radius:20px;padding:16px;animation:in .25s}
   .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
   .total{font-weight:800;border:0;font-size:17px}
@@ -61,6 +61,19 @@
   aside label{display:block;font-size:13px;color:var(--mute);margin-top:8px}
   aside label input,aside label select{width:100%}
   summary{font-weight:600}
+  .hero{position:relative}
+  .mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+  .food{position:relative;border:0;padding:0;border-radius:18px;overflow:hidden;height:104px;flex:none;color:#fff;background:linear-gradient(140deg,#7a2e0e,#f4511e 60%,#ffb703)}
+  .food i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:46px;transition:transform .35s}
+  .food img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+  .food:hover i,.food:hover img{transform:scale(1.12)}
+  .food b{position:absolute;left:0;right:0;bottom:0;padding:16px 8px 7px;font-size:13px;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+  #cravings{display:flex;gap:10px;overflow-x:auto;padding:12px 14px 4px;flex:none}
+  #cravings .food{width:132px;height:86px}
+  .preview .food{height:130px;margin-bottom:12px}
+  .preview{box-shadow:0 14px 34px rgba(244,81,30,.18)}
+  .work{animation:pulse2 1.2s infinite}@keyframes pulse2{50%{opacity:.5}}
+  .work code{display:none}body.dev .work code{display:block}body.dev .work{animation:none}
   @media(max-width:820px){#app,#auth{grid-template-columns:1fr}.hero{padding:26px}.hero h1{font-size:28px}.hero ul{display:none}#chat{height:76vh}main{padding:10px}}
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -69,6 +82,7 @@
 <header>
   <div class="logo">🧞 Twiggy <span>Genie</span></div>
   <div class="tools">
+    <button id="dev" hidden aria-pressed="false" title="Show the tool calls Genie makes">🔧 Tool calls</button>
     <button id="voice" hidden aria-pressed="false">🔇 Voice off</button>
     <button id="logout" hidden>Log out</button>
   </div>
@@ -76,7 +90,7 @@
 <main>
   <section id="auth" class="card">
     <div class="hero">
-      <div class="plates">🍛🍜🥗🍨</div>
+      <div class="mosaic" id="mosaic"></div>
       <h1>Just say what you’re craving.</h1>
       <ul>
         <li>🎤 Order by voice or text, Hinglish welcome</li>
@@ -110,6 +124,7 @@
   <div id="app" hidden>
     <section id="chat" class="card">
       <div id="mood">Finding a suggestion for you…</div>
+      <div id="cravings"></div>
       <div id="log" aria-live="polite"></div>
       <div id="chips"></div>
       <form id="send">
@@ -156,6 +171,24 @@ function el(tag, cls, text) {       // textContent only: text is never run as HT
 const headers = () => ({"Content-Type": "application/json", Authorization: "Bearer " + token});
 const list = id => $(id).value.split(",").map(s => s.trim()).filter(Boolean);
 const api = async path => { const r = await fetch(path, {headers: headers()}); if (r.status === 401) { logout(); throw new Error("signed out"); } return r.json(); };
+
+// Photos come from /img; if one is missing, a coloured tile with an emoji is shown.
+const FOODS = [
+  ["biryani", "Biryani", "🍛", /biryani/i, "I’m craving a biryani"],
+  ["southindian", "South Indian", "🥞", /dosa|idli|vada|uttapam|sambar|rice/i, "Something South Indian for me"],
+  ["chinese", "Chinese", "🍜", /noodle|manchurian|momo|fried|chilli/i, "I want Chinese food"],
+  ["northindian", "North Indian", "🍲", /paneer|dal|naan|roti|kofta|chole|curry/i, "A North Indian meal please"],
+  ["dessert", "Desserts", "🍨", /jamun|kulfi|halwa|ice|cake|rasmalai|custard|brownie/i, "Get me a dessert"],
+  ["streetfood", "Street Food", "🌮", /chaat|puri|pav|samosa|dabeli|roll/i, "Some street food please"]];
+function photo([file, label, emoji], tag = "div", title = label) {
+  const tile = el(tag, "food"), img = el("img");
+  if (tag === "button") tile.type = "button";
+  img.alt = ""; img.onerror = () => img.remove(); img.src = `/img/${file}.jpg`;
+  tile.append(el("i", "", emoji), img, el("b", "", title));
+  return tile;
+}
+$("mosaic").append(...FOODS.map(f => photo(f)));
+$("cravings").append(...FOODS.map(f => { const b = photo(f, "button"); b.onclick = () => send(f[4]); return b; }));
 
 function add(node) { $("log").append(node); $("log").scrollTop = $("log").scrollHeight; return node; }
 const bot = text => add(el("div", "msg bot", text));
@@ -215,6 +248,7 @@ function show() {
   $("auth").hidden = !!token;
   $("app").hidden = $("logout").hidden = !token;
   $("voice").hidden = !token || !window.speechSynthesis;
+  $("dev").hidden = !token;
   if (token) start().catch(() => {});
 }
 async function start() {
@@ -232,6 +266,11 @@ function logout() {
   $("log").replaceChildren(); $("chips").replaceChildren(); $("order").hidden = true; drawCart({items: []}); show();
 }
 $("logout").onclick = logout;
+$("dev").onclick = () => {
+  const on = document.body.classList.toggle("dev");
+  $("dev").setAttribute("aria-pressed", on);
+  document.querySelectorAll(".work").forEach(w => w.hidden = !on);
+};
 
 // ---------- suggestions from time of day and weather ----------
 async function suggest(city, usual) {
@@ -308,20 +347,24 @@ function say(text) {
 }
 function progress(name, args) {       // friendly steps; the exact tool calls stay one tap away
   if (!work) {
-    const box = el("details", "work");
-    box.append(el("summary"));
-    work = add(box);
+    work = add(el("div", "work"));
+    work.append(el("span"));
   }
   work.firstChild.textContent = "✨ " + (LABELS[name] || "Working") + "…";
   work.append(el("code", "", name + " " + JSON.stringify(args)));
 }
 function reply(text) {
-  if (work) work.firstChild.textContent = `✓ Done in ${work.children.length - 1} steps · see details`;
+  if (work) {
+    work.firstChild.textContent = "✓ Tool calls";
+    if (!document.body.classList.contains("dev")) work.hidden = true;
+  }
   waitingForYes = text.includes('Type "yes"');
   if (waitingForYes && cart.items.length) {
     const card = el("div", "preview");
     const note = text.split("\n")[0].startsWith("Saved to your profile") ? el("div", "muted", text.split("\n")[0]) : "";
-    card.append(note, el("b", "", "🧾 Your order from " + cart.restaurant_name), ...rows(cart),
+    const names = cart.items.map(i => i.name).join(" ");
+    const match = FOODS.find(f => f[3].test(names)) || ["dish", "Your meal", "🍽️"];
+    card.append(note, photo(match, "div", cart.items[0].name), el("b", "", "🧾 Your order from " + cart.restaurant_name), ...rows(cart),
       el("div", "muted", "About " + cart.eta_minutes + " minutes. Nothing is ordered yet."));
     const actions = el("div", "actions");
     const yes = el("button", "primary confirm", "✅ Yes, place order"), no = el("button", "confirm", "✏️ Change something");
